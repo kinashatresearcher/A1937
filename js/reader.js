@@ -9,7 +9,7 @@ import { BookLight } from './booklight.js';
 import { seedOf } from './years.js';
 import { END_OF_SKIN, END_TINT, dressOpenBook, lightUniforms, openBookMaterials } from './bookmats.js';
 import { bindingKind, bindingMaps } from './binding.js';
-import { firstInside, leavesOf, moved, onRight, pageOf, pagesAt, spreadOf } from './leaves.js';
+import { firstInside, leavesOf, moved, onRight, pageOf, pagesAt, spreadOf, startOf } from './leaves.js';
 import { FLAG, flagsOf, makeFlagMesh, flagMatrix, flagScreenBox, pickBox } from './markers.js';
 import { applyPaper } from './paper.js';
 import { InkLayer } from './ink.js';
@@ -129,6 +129,12 @@ export class Reader {
     const app = this.app;
     this.entry = entry;
     this.meta = entry.meta;
+    // Arabic books always begin at the right-hand end and turn from right to left.
+    if (!this.meta.rtl) {
+      this.meta.rtl = true;
+      this.meta.spread = startOf(this.meta);
+      store.putBook(this.meta).catch(() => {});
+    }
     const d = (this.d = entry.d);
     this.active = true;
     this.phase = 'opening';
